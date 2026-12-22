@@ -1,0 +1,16 @@
+# Môi trường riêng của từng máy
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Dữ liệu Oxford (~800 MB): mỗi người tải về data/, chỉ giữ bảng chia
+data/*
+!data/Oxford_Pet_4300.csv
+
+# Trọng số: lưu Drive, ghi link vào README (init.pt tạo lại được bằng python -m src.resnet)
+*.pt
+*.pth
+
+# Bản đóng gói cuối (zip) do TV1 tạo
+release/*.zip

@@ -1,0 +1,23 @@
+{
+  "seed": 4653,
+  "classes": ["cat", "dog"],
+  "variants": ["original", "blue", "orange"],
+  "data": {
+    "csv": "data/Oxford_Pet_4300.csv",
+    "mask_background_code": 2,
+    "colors": {"blue": "#2563EB", "orange": "#F97316"},
+    "color_weight": 0.75,
+    "imagenet_mean": [0.485, 0.456, 0.406],
+    "imagenet_std": [0.229, 0.224, 0.225]
+  },
+  "optimizer": "Adam",
+  "batch_size": 32,
+  "selection": "val_acc cao nhất trên 600 bản màu của val; hòa thì lấy epoch sớm nhất",
+  "models": {
+    "CNN-A": {"image_size": 128, "bg_column": "bg_A", "max_epochs": 10, "lr": 0.001},
+    "ResNet-A": {"image_size": 224, "bg_column": "bg_A", "max_epochs": 5,
+                 "lr_layer4": 0.0001, "lr_fc": 0.001, "init": "runs/init.pt"},
+    "ResNet-B": {"image_size": 224, "bg_column": "bg_B", "max_epochs": 5,
+                 "lr_layer4": 0.0001, "lr_fc": 0.001, "init": "runs/init.pt"}
+  }
+}
