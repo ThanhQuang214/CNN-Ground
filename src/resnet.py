@@ -13,6 +13,9 @@ from torchvision.models import ResNet18_Weights, resnet18
 
 from src.common import ROOT, load_config, set_seed, sha256
 
+# Khối bị đóng băng cả trọng số lẫn thống kê BatchNorm (trang Bàn giao). Chỉ layer4 và fc được học.
+FROZEN = ("conv1", "bn1", "layer1", "layer2", "layer3")
+
 
 def build_resnet(pretrained=True):
     """ResNet-18 trả 2 logit theo thứ tự (mèo, chó).
@@ -24,6 +27,52 @@ def build_resnet(pretrained=True):
     model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
     model.fc = nn.Linear(model.fc.in_features, 2)
     return model
+
+
+def freeze_backbone(model):
+    """Tắt gradient của conv1, bn1, layer1-3 để optimizer không cập nhật chúng."""
+    for name in FROZEN:
+        for p in getattr(model, name).parameters():
+            p.requires_grad = False
+    return model
+
+
+def set_train_mode(model):
+    """Gọi thay cho model.train() mỗi epoch.
+
+    requires_grad=False chưa đủ: ở chế độ train, BatchNorm vẫn tự cập nhật running_mean/var
+    theo từng lô. Đưa phần đóng băng về eval() để thống kê ImageNet giữ nguyên.
+    """
+    model.train()
+    for name in FROZEN:
+        getattr(model, name).eval()
+    return model
+
+
+def param_groups(model, model_cfg):
+    """Hai nhóm lr cho Adam: layer4 học chậm (1e-4), fc mới học nhanh hơn (1e-3)."""
+    return [
+        {"params": list(model.layer4.parameters()), "lr": model_cfg["lr_layer4"]},
+        {"params": list(model.fc.parameters()), "lr": model_cfg["lr_fc"]},
+    ]
+
+
+def load_trained(path):
+    """Dựng mạng rồi nạp state_dict từ init.pt hoặc best.pt.
+
+    map_location="cpu": best.pt lưu trên GPU Colab vẫn nạp được trên máy không có GPU (TV4, N6-3).
+    """
+    model = build_resnet(pretrained=False)
+    model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+    return model
+
+
+def load_init_model(cfg, model_name):
+    """Mạng sẵn sàng huấn luyện cho ResNet-A hoặc ResNet-B: nạp init.pt chung rồi đóng băng."""
+    path = ROOT / cfg["models"][model_name]["init"]
+    if not path.exists():
+        raise FileNotFoundError(f"Missing {path}. Run first: python -m src.resnet")
+    return freeze_backbone(load_trained(path))
 
 
 def main():
@@ -38,8 +87,7 @@ def main():
     torch.save(model.state_dict(), out)
 
     # Tự kiểm: nạp lại vào một mạng mới, phải ra 2 logit và trùng khớp với mạng gốc.
-    again = build_resnet(pretrained=False)
-    again.load_state_dict(torch.load(out, weights_only=True))
+    again = load_trained(out)
     model.eval()
     again.eval()
     x = torch.randn(4, 3, size, size)
