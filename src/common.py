@@ -22,6 +22,9 @@ def set_seed(seed):
     torch.manual_seed(seed)  # đặt seed cho CPU và mọi GPU
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+    # TF32 của GPU làm p_cat lệch CPU tới 2,5e-4; tắt đi còn khoảng 3e-7.
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
 
 
 def sha256(path):

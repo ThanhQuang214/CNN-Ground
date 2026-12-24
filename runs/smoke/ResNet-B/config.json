@@ -1,0 +1,35 @@
+{
+  "model": "ResNet-B",
+  "image_size": 224,
+  "bg_column": "bg_B",
+  "max_epochs": 1,
+  "lr_layer4": 0.0001,
+  "lr_fc": 0.001,
+  "init": "runs/init.pt",
+  "classes": [
+    "cat",
+    "dog"
+  ],
+  "seed": 4653,
+  "optimizer": "Adam",
+  "batch_size": 32,
+  "frozen": [
+    "conv1",
+    "bn1",
+    "layer1",
+    "layer2",
+    "layer3"
+  ],
+  "selection": "val_acc cao nhất trên 600 bản màu của val; hòa thì lấy epoch sớm nhất",
+  "selected_epoch": 1,
+  "val_acc": 0.5625,
+  "val_loss": 0.6872371435165405,
+  "n_train": 8,
+  "n_val_color": 16,
+  "init_sha256": "de88c33d37d23169a20f635ada276729107e3f73a317f4a4e68b7511920b1073",
+  "data_order_sha256": [
+    "6840c63d0dfcd23adc5c30abfdb40b59b7c38f4cbac827e05bd8c5cd9f8aad3e"
+  ],
+  "torch": "2.16.0+cpu",
+  "device": "cpu"
+}

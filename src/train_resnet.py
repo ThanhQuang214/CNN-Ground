@@ -34,7 +34,6 @@ def make_dataset(split, bg_column, image_size):
         from src.data import PetDataset
     except ImportError as err:
         raise ImportError("src/data.py from TV1 (N2-1) is missing or has no PetDataset") from err
-    # shortcut: tên lớp và tham số là đoán trước; sửa dòng này khi TV1 chốt data.py.
     return PetDataset(split=split, bg_column=bg_column, image_size=image_size)
 
 

@@ -9,12 +9,12 @@ Xong mỗi đầu việc thì thêm một mục theo mẫu ở cuối file. Tr�
 
 | Mã | Ngày | Việc | Trạng thái | Người nhận xác nhận |
 |---|---|---|---|---|
-| N1-3 | 1 | Môi trường, `config.json`, `runs/init.pt` | Đang làm (chờ TV2, TV4 xác nhận) | |
-| N2-3 | 2 | Kiểm tra hai cấu hình ResNet + chạy thử | Đang làm (đã đạt 3 tiêu chí, có `train_resnet.py`; còn trọng số chạy thử, chờ `data.py` của TV1) | |
-| N3-3 | 3 | Huấn luyện ResNet-A | Chưa làm | |
-| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Chưa làm | |
-| N5-3 | 5 | Kiểm tra tính công bằng giữa A và B, viết `03_resnet.md` | Chưa làm | |
-| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Chưa làm | |
+| N1-3 | 1 | Môi trường, `config.json`, `runs/init.pt` | Đang làm (phần TV3 xong; chờ TV2, TV4 xác nhận) | |
+| N2-3 | 2 | Kiểm tra hai cấu hình ResNet + chạy thử | Đang làm (phần TV3 xong; chờ TV4 nhận trọng số chạy thử và xác nhận) | |
+| N3-3 | 3 | Huấn luyện ResNet-A | Chưa làm (code và GPU sẵn sàng; chờ N2-4 đủ 72 dòng) | |
+| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Chưa làm (chờ N3-3) | |
+| N5-3 | 5 | Kiểm tra tính công bằng giữa A và B, viết `03_resnet.md` | Đang làm (đã có `compare_ab.py` và bản nháp; chờ số liệu N3-3, N4-3, N5-4) | |
+| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Đang làm (có `README.md`, `run.ipynb`, đã thử ở môi trường sạch; chờ `best.pt` và `predictions.csv` thật) | |
 | N7-3 | 7 | Kiểm tra khả năng tái lập bản nộp | Chưa làm | |
 
 ## Tham khảo
@@ -251,6 +251,159 @@ Trên Colab bỏ phần `.venv/Scripts/`, chỉ cần `python -m ...`. Tham số
 **Tham khảo:** không dùng code từ git. Vòng lặp huấn luyện và phần kiểm loss hữu hạn theo cách làm của B2 Bài E; ý tưởng `freeze_bn` theo B2 §15.
 
 **Bàn giao:** chưa. Khi có `data.py` thì chạy `--smoke` cho A và B, rồi gửi TV4 `runs/smoke/ResNet-A/best.pt` và `runs/smoke/ResNet-B/best.pt` để ghép đủ 72 dòng (N2-4).
+
+## 2026-12-24 – N2-3 (tiếp): Chạy thử trên ảnh Oxford thật
+
+**Trạng thái:** Đang làm. Phần của TV3 đã xong, còn gửi trọng số chạy thử cho TV4 và chờ xác nhận.
+
+**Tệp tạo hoặc sửa**
+
+| File | Số dòng | Vai trò |
+|---|---|---|
+| `src/train_resnet.py` | 158 (trước đó 159) | Bỏ ghi chú "đoán trước" trong `make_dataset()`, vì `PetDataset` của TV1 khớp đúng tên và tham số |
+| `runs/smoke/ResNet-A/`, `runs/smoke/ResNet-B/` | – | Mỗi thư mục có `best.pt` (44,8 MB), `config.json`, `history.csv` |
+
+**Code chạy thế nào**
+- `--smoke` lấy 8 ảnh đầu của train và 16 mẫu đầu của val (8 ảnh × 2 màu), học 1 epoch, không đụng tới test.
+- 8 ảnh vừa một lô 32, nên mỗi mạng chỉ cập nhật trọng số **một lần**.
+
+**Cách chạy**
+```
+.venv/Scripts/python.exe -m src.download_data
+.venv/Scripts/python.exe -m src.audit_data
+.venv/Scripts/python.exe -m unittest tests.test_data -v
+.venv/Scripts/python.exe -m src.train_resnet --model ResNet-A --smoke --workers 0
+.venv/Scripts/python.exe -m src.train_resnet --model ResNet-B --smoke --workers 0
+```
+
+**Kết quả kiểm tra** (CPU)
+- Dữ liệu: đủ 4.300 cặp ảnh và mặt nạ hợp lệ. `tests.test_data` qua cả 5 phép.
+- Hai config chỉ khác `model`, `bg_column` và kết quả val. `init_sha256` và mã băm thứ tự dữ liệu giống nhau.
+- So `best.pt` với `init.pt`: cả hai mạng chỉ đổi `layer4` và `fc`. Phần đóng băng giữ nguyên, kể cả thống kê BN.
+
+| Mạng | val acc (16 mẫu) | sha256 của `best.pt` |
+|---|---|---|
+| ResNet-A | 0,4375 | `4cdd9b75…03b4` |
+| ResNet-B | 0,5625 | `f9e628c4…b3b2` |
+
+- Val acc ở đây **không dùng để so sánh A với B**: chỉ có 16 mẫu và một bước cập nhật.
+
+**Chưa kiểm:** chưa chạy trên GPU hay Colab, chưa đo thời gian huấn luyện thật.
+
+**Tham khảo:** không dùng code từ git.
+
+**Bàn giao:** chưa gửi. Cần gửi TV4 hai tệp `best.pt` trong `runs/smoke/` qua Drive (git bỏ qua `*.pt`) để ghép 72 dòng (N2-4).
+
+## 2026-12-24 – N5-3 (chuẩn bị): So sánh A/B và bản nháp báo cáo
+
+**Trạng thái:** Đang làm. Viết trước phần không cần kết quả test. Chưa có số liệu thật nào.
+
+**Tệp tạo hoặc sửa**
+
+| File | Số dòng | Vai trò |
+|---|---|---|
+| `src/compare_ab.py` | 131 | So hai config, tính chỉ số theo lớp, đối chiếu `metrics.csv`, vẽ `figures/resnet.png` |
+| `tests/test_compare_ab.py` | 72 | Kiểm trên 4 ảnh giả có đáp án tính tay |
+| `docs/03_resnet.md` | 58 | Bản nháp báo cáo, các ô ghi "chờ N…" sẽ điền sau |
+
+**Code chạy thế nào**
+- `compare_configs()`: A và B chỉ được khác `model`, `bg_column`, `selected_epoch`, `val_acc`, `val_loss`. Khác seed, lr, `init_sha256`, thứ tự dữ liệu hay thiết bị thì dừng. Dùng được ngay ở N4-3, khi chưa có `predictions.csv`.
+- `summary()`: tính 6 chỉ số theo đúng định nghĩa của Bàn giao. Dừng nếu một ảnh thiếu bản hoặc trùng khóa.
+- `by_class()`: gọi `summary()` cho cả hai lớp, rồi riêng mèo và chó.
+- `check_metrics()`: so với `metrics.csv` của TV4, cho lệch tối đa 1e-4 vì CSV có thể làm tròn 4 chữ số.
+- `draw()`: tím là A, xanh lá là B. Không dùng xanh dương và cam vì hai màu đó đang chỉ màu nền.
+
+**Cách chạy**
+```
+.venv/Scripts/python.exe -m tests.test_compare_ab
+.venv/Scripts/python.exe -m src.compare_ab
+```
+
+**Kết quả kiểm tra**
+- `tests.test_compare_ab` qua cả 3 phép: chỉ số khớp đáp án tính tay; bắt được thiếu bản, trùng khóa, lệch `metrics.csv`, và config khác seed, khác thứ tự dữ liệu hoặc sai cột màu.
+
+**Tham khảo:** không dùng code từ git. Bài báo [ResNet](https://arxiv.org/abs/1512.03385) được dẫn trong `03_resnet.md`.
+
+### Nội dung slide 5–6 (gửi TV2)
+
+**Slide 5. ResNet-18: học lại phần cuối**
+- ResNet-18 ImageNet, thay lớp cuối bằng FC 512 → 2.
+- Đóng băng conv1 đến layer3, gồm cả thống kê BatchNorm.
+- layer4 học với lr 0,0001, FC với lr 0,001. Học 8,39 triệu trong 11,18 triệu tham số (75,1%).
+
+*Gợi ý nói:* Chúng em giữ đặc trưng tổng quát từ ImageNet và chỉ học lại phần cuối. FC mới khởi tạo nên học nhanh hơn 10 lần.
+
+**Slide 6. A và B chỉ khác cách gán màu nền**
+- Giống nhau: trọng số khởi đầu, 2.000 ảnh và thứ tự học, seed 4653, Adam, lô 32, tối đa 5 epoch.
+- Khác nhau: màu nền của 800 ảnh. A lệch 900/100, B cân bằng 500/500.
+- Hình: `figures/resnet.png` (chờ N5-4).
+
+*Gợi ý nói:* Mọi thứ khác được giữ cố định, nên chênh lệch giữa A và B phản ánh cách gán màu, trong giới hạn của một lần chạy.
+
+## 2026-12-24 – N1-3 (bổ sung): PyTorch bản GPU
+
+**Trạng thái:** Đang làm. Máy TV3 đã chạy được trên RTX 3050 Laptop 4 GB.
+
+**Tệp tạo hoặc sửa:** `requirements.txt` thêm một dòng ghi chú cách cài bản GPU. Phiên bản ghim không đổi.
+
+**Cách chạy**
+```
+uv pip install --python .venv/Scripts/python.exe --extra-index-url https://download.pytorch.org/whl/cu132 "torch==2.16.0+cu132" "torchvision==0.29.2+cu132" -r requirements.txt
+```
+- Không dùng `--no-deps`: bản này tách thư viện CUDA thành gói riêng, thiếu chúng thì torch không nạp được.
+- Mạng chậm thì đặt `UV_HTTP_TIMEOUT=300` và `UV_CONCURRENT_DOWNLOADS=3` trước khi cài.
+
+**Kết quả kiểm tra**
+- `test_resnet`, `test_train_resnet`, `test_compare_ab`, `test_data` đều qua.
+- Smoke trên GPU: val acc giống bản CPU (A 0,4375, B 0,5625), loss lệch ở chữ số thứ tư. Chạy lại ResNet-A hai lần cho trọng số giống hệt nhau. Các tệp trong `runs/smoke/` vẫn là bản CPU ở mục trước.
+- Đo với ResNet-A, lô 32, ảnh 224 × 224, 30 lô train:
+
+| `--workers` | Giây mỗi lô (20 lô sau) | 10 lô đầu, gồm khởi động |
+|---:|---:|---:|
+| 0 | 0,85 | 8 giây |
+| 2 | 0,47 | 42 giây |
+| 4 | 0,31 | 93 giây |
+
+- VRAM cao nhất: 353 MiB đang dùng, 552 MiB được giữ chỗ.
+- **Dùng `--workers 0` trên máy này.** Nhiều worker chạy nhanh hơn nhưng phải khởi động lại ở mỗi epoch, cho cả train và val. Ước tính khoảng 6 phút mỗi mạng (5 epoch × 82 lô).
+- A và B phải huấn luyện trên cùng thiết bị. `compare_ab.py` báo lỗi nếu `device` khác nhau.
+
+**Chưa kiểm:** chưa chạy trọn 5 epoch, vì N2-4 chưa đủ 72 dòng.
+
+## 2026-12-24 – N6-3 (chuẩn bị): README, notebook và môi trường sạch
+
+**Trạng thái:** Đang làm. Đã thử toàn bộ quy trình bằng trọng số chạy thử. Còn đối chiếu với `best.pt` và `predictions.csv` thật.
+
+**Tệp tạo hoặc sửa**
+
+| File | Số dòng | Vai trò |
+|---|---|---|
+| `README.md` | 88 | Cài đặt CPU / GPU / Colab, tải dữ liệu, chạy test, huấn luyện |
+| `run.ipynb` | 5 ô | Nạp trọng số, dự đoán lại một ảnh, đối chiếu với CSV |
+| `src/common.py` | 36 (trước đó 33) | `set_seed()` tắt thêm TF32 |
+| `docs/TV3_hoi_dap.md` | 66 | Trả lời 7 câu hỏi bảo vệ trong kế hoạch và 3 câu hỏi thêm |
+
+**Code chạy thế nào**
+- **`run.ipynb`** tự chọn chế độ:
+  - Có `results/predictions.csv`: nạp `runs/<model>/best.pt`, dự đoán một ảnh test. `y_pred` phải trùng, `p_cat` lệch không quá 1e-4.
+  - Chưa có: dùng `runs/smoke/` và ảnh train, không đụng tới test.
+- **Tắt TF32 trong `set_seed()`:** TF32 là chế độ GPU tính nhanh với độ chính xác thấp hơn. Để mặc định thì cùng một trọng số cho `p_cat` trên GPU lệch CPU tới 2,5e-4, vượt ngưỡng 1e-4. Tắt đi còn khoảng 3e-7.
+
+**Kết quả kiểm tra**
+- Môi trường sạch (Windows, Python 3.12, bản CPU, thư mục mới chỉ có tệp trong git, ảnh và trọng số chạy thử chép sang):
+  - Cài theo README được. `init.pt` tạo lại đúng mã `de88c33d…1073`.
+  - `audit_data` và 4 bộ test đều qua. `run.ipynb` chạy hết các ô.
+- Chế độ đối chiếu của notebook, thử bằng CSV giả từ ảnh train: qua khi khớp; bắt được `p_cat` lệch 0,001, sai `y_pred` và thiếu bản.
+- ResNet-A và ResNet-B dự đoán đủ 48 dòng (8 ảnh × 3 bản × 2 mạng), CPU và GPU cho cùng `y_pred`.
+- Sau khi tắt TF32: 4 bộ test vẫn qua, chạy lặp lại vẫn cho trọng số giống hệt, tốc độ không giảm (0,76 giây mỗi lô).
+
+**Chưa kiểm:** Colab, Linux, cài bản GPU ở môi trường mới, và nhờ thành viên khác làm theo README (N7-3).
+
+**Tham khảo:** không dùng code từ git.
+
+**Bàn giao**
+- **TV4:** gọi `set_seed(cfg["seed"])` ở đầu `evaluate.py`. Nếu không, `p_cat` tính trên GPU có thể lệch quá 1e-4 khi kiểm lại trên CPU.
+- **TV1:** README còn thiếu link tải `best.pt`, điền sau N4-3.
 
 <!-- Mẫu cho mỗi đầu việc: chép khối dưới đây, điền rồi xóa dòng hướng dẫn
 
