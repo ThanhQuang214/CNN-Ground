@@ -9,12 +9,12 @@ Xong mỗi đầu việc thì thêm một mục theo mẫu ở cuối file. Tr�
 
 | Mã | Ngày | Việc | Trạng thái | Người nhận xác nhận |
 |---|---|---|---|---|
-| N1-3 | 1 | Môi trường, `config.json`, `runs/init.pt` | Đang làm (chờ TV2, TV4 xác nhận) | |
-| N2-3 | 2 | Kiểm tra hai cấu hình ResNet + chạy thử | Đang làm (đã có trọng số chạy thử; chờ TV4 nhận và xác nhận) | |
-| N3-3 | 3 | Huấn luyện ResNet-A | Chưa làm | |
-| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Chưa làm | |
+| N1-3 | 1 | Môi trường, `config.json`, `runs/init.pt` | Đang làm (phần TV3 xong; chờ TV2, TV4 xác nhận) | |
+| N2-3 | 2 | Kiểm tra hai cấu hình ResNet + chạy thử | Đang làm (phần TV3 xong; chờ TV4 nhận trọng số chạy thử và xác nhận) | |
+| N3-3 | 3 | Huấn luyện ResNet-A | Chưa làm (code và GPU sẵn sàng; chờ N2-4 đủ 72 dòng) | |
+| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Chưa làm (chờ N3-3) | |
 | N5-3 | 5 | Kiểm tra tính công bằng giữa A và B, viết `03_resnet.md` | Đang làm (đã có `compare_ab.py` và bản nháp; chờ số liệu N3-3, N4-3, N5-4) | |
-| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Chưa làm | |
+| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Đang làm (có `README.md`, `run.ipynb`, đã thử ở môi trường sạch; chờ `best.pt` và `predictions.csv` thật) | |
 | N7-3 | 7 | Kiểm tra khả năng tái lập bản nộp | Chưa làm | |
 
 ## Tham khảo
@@ -369,6 +369,41 @@ uv pip install --python .venv/Scripts/python.exe --extra-index-url https://downl
 - A và B phải huấn luyện trên cùng thiết bị. `compare_ab.py` báo lỗi nếu `device` khác nhau.
 
 **Chưa kiểm:** chưa chạy trọn 5 epoch, vì N2-4 chưa đủ 72 dòng.
+
+## 2026-12-24 – N6-3 (chuẩn bị): README, notebook và môi trường sạch
+
+**Trạng thái:** Đang làm. Đã thử toàn bộ quy trình bằng trọng số chạy thử. Còn đối chiếu với `best.pt` và `predictions.csv` thật.
+
+**Tệp tạo hoặc sửa**
+
+| File | Số dòng | Vai trò |
+|---|---|---|
+| `README.md` | 88 | Cài đặt CPU / GPU / Colab, tải dữ liệu, chạy test, huấn luyện |
+| `run.ipynb` | 5 ô | Nạp trọng số, dự đoán lại một ảnh, đối chiếu với CSV |
+| `src/common.py` | 36 (trước đó 33) | `set_seed()` tắt thêm TF32 |
+| `docs/TV3_hoi_dap.md` | 66 | Trả lời 7 câu hỏi bảo vệ trong kế hoạch và 3 câu hỏi thêm |
+
+**Code chạy thế nào**
+- **`run.ipynb`** tự chọn chế độ:
+  - Có `results/predictions.csv`: nạp `runs/<model>/best.pt`, dự đoán một ảnh test. `y_pred` phải trùng, `p_cat` lệch không quá 1e-4.
+  - Chưa có: dùng `runs/smoke/` và ảnh train, không đụng tới test.
+- **Tắt TF32 trong `set_seed()`:** TF32 là chế độ GPU tính nhanh với độ chính xác thấp hơn. Để mặc định thì cùng một trọng số cho `p_cat` trên GPU lệch CPU tới 2,5e-4, vượt ngưỡng 1e-4. Tắt đi còn khoảng 3e-7.
+
+**Kết quả kiểm tra**
+- Môi trường sạch (Windows, Python 3.12, bản CPU, thư mục mới chỉ có tệp trong git, ảnh và trọng số chạy thử chép sang):
+  - Cài theo README được. `init.pt` tạo lại đúng mã `de88c33d…1073`.
+  - `audit_data` và 4 bộ test đều qua. `run.ipynb` chạy hết các ô.
+- Chế độ đối chiếu của notebook, thử bằng CSV giả từ ảnh train: qua khi khớp; bắt được `p_cat` lệch 0,001, sai `y_pred` và thiếu bản.
+- ResNet-A và ResNet-B dự đoán đủ 48 dòng (8 ảnh × 3 bản × 2 mạng), CPU và GPU cho cùng `y_pred`.
+- Sau khi tắt TF32: 4 bộ test vẫn qua, chạy lặp lại vẫn cho trọng số giống hệt, tốc độ không giảm (0,76 giây mỗi lô).
+
+**Chưa kiểm:** Colab, Linux, cài bản GPU ở môi trường mới, và nhờ thành viên khác làm theo README (N7-3).
+
+**Tham khảo:** không dùng code từ git.
+
+**Bàn giao**
+- **TV4:** gọi `set_seed(cfg["seed"])` ở đầu `evaluate.py`. Nếu không, `p_cat` tính trên GPU có thể lệch quá 1e-4 khi kiểm lại trên CPU.
+- **TV1:** README còn thiếu link tải `best.pt`, điền sau N4-3.
 
 <!-- Mẫu cho mỗi đầu việc: chép khối dưới đây, điền rồi xóa dòng hướng dẫn
 
