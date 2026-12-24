@@ -1,0 +1,7 @@
+model,image_id,variant,y_true,y_pred,p_cat
+CNN-A,Cat_01,original,0,0,0.9
+CNN-A,Cat_01,blue,0,0,0.8
+CNN-A,Dog_02,orange,1,1,0.1
+CNN-A,Dog_02,original,1,0,0.6
+CNN-A,Cat_01,orange,0,1,0.2
+CNN-A,Dog_02,blue,1,1,0.3

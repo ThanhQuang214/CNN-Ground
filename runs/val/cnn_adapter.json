@@ -1,0 +1,10 @@
+{
+  "checkpoint_sha256": "6d2ca86565ce6e27378e411650fb3f59a5add01921735dabfb75384bd3b6b6b5",
+  "n": 600,
+  "changed_inputs": 600,
+  "changed_predictions": 0,
+  "tv1_correct": 302,
+  "tv2_correct": 302,
+  "mean_abs_delta": 0.0002324313794573148,
+  "max_abs_delta": 0.0029084086418151855
+}
