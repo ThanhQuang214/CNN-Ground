@@ -75,6 +75,18 @@ python -m src.compare_ab                              # so cấu hình A/B, và 
 
 Mở [run.ipynb](run.ipynb) bằng VS Code, Colab hoặc Jupyter (`pip install notebook`) và chạy các ô từ trên xuống. Khi có `results/predictions.csv`, notebook dự đoán lại một ảnh test và đối chiếu với CSV. Khi chưa có, notebook dùng trọng số chạy thử trong `runs/smoke/`.
 
+## 6. Đánh giá theo cặp và demo
+
+Xem [hướng dẫn TV4](TV4.md) và [notebook demo](demo.ipynb). Chạy từ thư mục gốc sau khi có trọng số thử.
+
+```sh
+python -m unittest tests.test_pairs tests.test_tv4_integration
+python -m src.evaluate smoke --resnet-only
+python -m src.evaluate smoke  # cần thêm CNN-A của TV2
+```
+
+Lệnh thứ hai đối chiếu sáu chỉ số với mã TV3 trên 48 dự đoán và ghi bảng theo lớp vào `runs/smoke/resnet_by_class.csv`. Chỉ lệnh cuối mới kiểm tra đủ 72 dự đoán. Dữ liệu chạy thử thuộc tập train.
+
 ## Cấu trúc
 
 | Thư mục | Nội dung |

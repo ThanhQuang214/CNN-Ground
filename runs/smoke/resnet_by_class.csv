@@ -1,0 +1,7 @@
+model,group,acc_original,acc_color,flip_rate,delta_p_cat,acc_aligned,acc_reversed
+ResNet-A,all,1.0,1.0,0.0,0.0720159076154232,1.0,1.0
+ResNet-A,cat,1.0,1.0,0.0,0.07216133177280426,1.0,1.0
+ResNet-A,dog,1.0,1.0,0.0,0.07187048345804214,1.0,1.0
+ResNet-B,all,1.0,1.0,0.0,0.052647173404693604,1.0,1.0
+ResNet-B,cat,1.0,1.0,0.0,0.03736855089664459,1.0,1.0
+ResNet-B,dog,1.0,1.0,0.0,0.06792579591274261,1.0,1.0
