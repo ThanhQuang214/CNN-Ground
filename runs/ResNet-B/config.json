@@ -1,0 +1,39 @@
+{
+  "model": "ResNet-B",
+  "image_size": 224,
+  "bg_column": "bg_B",
+  "max_epochs": 5,
+  "lr_layer4": 0.0001,
+  "lr_fc": 0.001,
+  "init": "runs/init.pt",
+  "classes": [
+    "cat",
+    "dog"
+  ],
+  "seed": 4653,
+  "optimizer": "Adam",
+  "batch_size": 32,
+  "frozen": [
+    "conv1",
+    "bn1",
+    "layer1",
+    "layer2",
+    "layer3"
+  ],
+  "selection": "val_acc cao nhất trên 600 bản màu của val; hòa thì lấy epoch sớm nhất",
+  "selected_epoch": 3,
+  "val_acc": 0.99,
+  "val_loss": 0.04748045644490048,
+  "n_train": 2000,
+  "n_val_color": 600,
+  "init_sha256": "de88c33d37d23169a20f635ada276729107e3f73a317f4a4e68b7511920b1073",
+  "data_order_sha256": [
+    "8570df401955746a776a14503a5232ab1d77f9617918cc74b249447eb73c08ff",
+    "52fc2001bff2bd0c16dfd6554164a2b6d585787242ed888d62b2313faf88b352",
+    "9d08749c3237227b9df4f44f3ad1c1dc5f2ba729f1c4ff2e71c70976bb709cc6",
+    "3ff9c811158aaa2110a000a012176f58e136d35987932c72a82325328c696427",
+    "28dd00ec07401f52e0238dfe27bd0b494a28cf2b27623ddc0a87d2d7b0edd024"
+  ],
+  "torch": "2.16.0+cu132",
+  "device": "cuda"
+}

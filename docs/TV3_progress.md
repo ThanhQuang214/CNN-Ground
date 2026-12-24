@@ -10,11 +10,11 @@ Xong mỗi đầu việc thì thêm một mục theo mẫu ở cuối file. Tr�
 | Mã | Ngày | Việc | Trạng thái | Người nhận xác nhận |
 |---|---|---|---|---|
 | N1-3 | 1 | Môi trường, `config.json`, `runs/init.pt` | Đang làm (phần TV3 xong; chờ TV2, TV4 xác nhận) | |
-| N2-3 | 2 | Kiểm tra hai cấu hình ResNet + chạy thử | Đang làm (phần TV3 xong; chờ TV4 nhận trọng số chạy thử và xác nhận) | |
-| N3-3 | 3 | Huấn luyện ResNet-A | Chưa làm (code và GPU sẵn sàng; chờ N2-4 đủ 72 dòng) | |
-| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Chưa làm (chờ N3-3) | |
-| N5-3 | 5 | Kiểm tra tính công bằng giữa A và B, viết `03_resnet.md` | Đang làm (đã có `compare_ab.py` và bản nháp; chờ số liệu N3-3, N4-3, N5-4) | |
-| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Đang làm (có `README.md`, `run.ipynb`, đã thử ở môi trường sạch; chờ `best.pt` và `predictions.csv` thật) | |
+| N2-3 | 2 | Kiểm tra hai cấu hình ResNet + chạy thử | Đang làm (phần TV3 xong, TV4 đã ghép đủ 72 dòng; chờ TV4 xác nhận) | |
+| N3-3 | 3 | Huấn luyện ResNet-A | Đang làm (đã huấn luyện, epoch 5; chờ gửi trọng số và TV4 xác nhận) | |
+| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Đang làm (đã huấn luyện, epoch 3, hai cấu hình khớp; chờ gửi trọng số và TV2, TV4 xác nhận) | |
+| N5-3 | 5 | Kiểm tra tính công bằng giữa A và B, viết `03_resnet.md` | Đang làm (đã có `compare_ab.py` và bản nháp; đã điền epoch và val; chờ số liệu test N5-4) | |
+| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Đang làm (có `README.md`, `run.ipynb`, đã thử bản CPU và GPU ở môi trường sạch; chờ `predictions.csv` thật) | |
 | N7-3 | 7 | Kiểm tra khả năng tái lập bản nộp | Chưa làm | |
 
 ## Tham khảo
@@ -330,6 +330,7 @@ Trên Colab bỏ phần `.venv/Scripts/`, chỉ cần `python -m ...`. Tham số
 - ResNet-18 ImageNet, thay lớp cuối bằng FC 512 → 2.
 - Đóng băng conv1 đến layer3, gồm cả thống kê BatchNorm.
 - layer4 học với lr 0,0001, FC với lr 0,001. Học 8,39 triệu trong 11,18 triệu tham số (75,1%).
+- Chọn epoch theo 600 bản màu của val: A lấy epoch 5 (97,67%), B lấy epoch 3 (99,00%).
 
 *Gợi ý nói:* Chúng em giữ đặc trưng tổng quát từ ImageNet và chỉ học lại phần cuối. FC mới khởi tạo nên học nhanh hơn 10 lần.
 
@@ -337,6 +338,7 @@ Trên Colab bỏ phần `.venv/Scripts/`, chỉ cần `python -m ...`. Tham số
 - Giống nhau: trọng số khởi đầu, 2.000 ảnh và thứ tự học, seed 4653, Adam, lô 32, tối đa 5 epoch.
 - Khác nhau: màu nền của 800 ảnh. A lệch 900/100, B cân bằng 500/500.
 - Hình: `figures/resnet.png` (chờ N5-4).
+- Số tạm trên val, ghi rõ chữ "val" nếu dùng: đổi nhãn A 14/300, B 2/300; đảo màu A 95,33%, B 98,67%. Thay bằng số test khi có `metrics.csv`.
 
 *Gợi ý nói:* Mọi thứ khác được giữ cố định, nên chênh lệch giữa A và B phản ánh cách gán màu, trong giới hạn của một lần chạy.
 
@@ -404,6 +406,94 @@ uv pip install --python .venv/Scripts/python.exe --extra-index-url https://downl
 **Bàn giao**
 - **TV4:** gọi `set_seed(cfg["seed"])` ở đầu `evaluate.py`. Nếu không, `p_cat` tính trên GPU có thể lệch quá 1e-4 khi kiểm lại trên CPU.
 - **TV1:** README còn thiếu link tải `best.pt`, điền sau N4-3.
+
+## 2026-12-24 – N3-3 và N4-3: Huấn luyện ResNet-A, ResNet-B và khóa hai cấu hình
+
+**Trạng thái:** Đang làm. Huấn luyện và tự kiểm đã xong. Còn đưa trọng số lên Drive và chờ TV2, TV4 xác nhận.
+
+**Điều kiện trước:** N2-4 đã đạt. `runs/smoke/check.csv` của TV4 có đủ 72 dòng, không trùng khóa, nhãn khớp bảng chia.
+
+**Tệp tạo hoặc sửa**
+
+| File | Vai trò |
+|---|---|
+| `runs/ResNet-A/`, `runs/ResNet-B/` | Mỗi thư mục có `best.pt`, `config.json`, `history.csv` |
+| `docs/03_resnet.md` | Điền bảng epoch được chọn |
+| `README.md` | Ghi mã băm trọng số ResNet, sửa đường dẫn CNN-A và bỏ link `TV4.md` đã hỏng |
+
+**Cách chạy** (hai lượt chạy song song trên RTX 3050, không sửa code)
+```
+.venv/Scripts/python.exe -m src.train_resnet --model ResNet-A --workers 0
+.venv/Scripts/python.exe -m src.train_resnet --model ResNet-B --workers 0
+.venv/Scripts/python.exe -m src.compare_ab
+```
+
+**Kết quả trên 600 bản màu của val**
+
+| Mạng | Epoch được chọn | Val acc | Val loss | SHA-256 của `best.pt` |
+|---|---:|---:|---:|---|
+| ResNet-A | 5 | 97,67% | 0,0693 | `3f4a7379a86b41415e770c6788d0120301090a1f69aed4292048d3fa989f1b94` |
+| ResNet-B | 3 | 99,00% | 0,0475 | `acd2dc1b08bb82e125aed0c2135159c4b1c11540eabdbd8d1b4fb8cfb03c2487` |
+
+- ResNet-B hòa giữa epoch 3 và 5 (cùng 99,00%), nên lấy epoch 3 theo quy tắc của Bàn giao.
+
+**Kết quả kiểm tra**
+- `compare_ab`: hai cấu hình chỉ khác tên, cột màu, epoch được chọn và kết quả val. `init_sha256` và thứ tự ảnh của cả 5 epoch giống nhau.
+- So `best.pt` với `init.pt`: chỉ `layer4` và `fc` thay đổi, phần đóng băng giữ nguyên kể cả BatchNorm.
+- Nạp lại `best.pt` trên GPU và CPU đều cho đúng val acc trong `config.json`.
+
+**Đọc thử theo cặp trên val** (300 ảnh, để tham khảo, không thay cho số liệu test)
+
+| Mạng | Thuận màu | Đảo màu | Đổi nhãn | Chênh `p_cat` trung bình |
+|---|---:|---:|---:|---:|
+| ResNet-A | 100,00% | 95,33% | 14/300 (4,67%) | 0,0436 |
+| ResNet-B | 99,33% | 98,67% | 2/300 (0,67%) | 0,0084 |
+
+- ResNet-A sai nhiều hơn khi đảo màu và đổi nhãn nhiều hơn ResNet-B, đúng hướng của giả thuyết. Mỗi mạng mới chạy một seed, nên chờ test rồi mới kết luận.
+
+**Tham khảo:** không dùng code từ git.
+
+**Bàn giao:** chưa gửi. Đưa hai tệp `best.pt` lên Drive (git bỏ qua `*.pt`), ghi link vào README, rồi báo TV4 chạy N4-4. Từ đây không huấn luyện lại hoặc sửa hai thư mục này.
+
+## 2026-12-24 – N6-3 (tiếp): Thử cài bản GPU ở môi trường sạch
+
+**Trạng thái:** Đang làm. Cài và chạy đều đạt. Còn đối chiếu một dự đoán với `predictions.csv` thật.
+
+**Cách làm:** clone repo vào thư mục mới trên ổ D, tạo `.venv` bằng `python -m venv`, cài đúng lệnh "Windows có GPU NVIDIA" trong README. Ảnh và trọng số chép từ dự án sang, không tải lại. Thử xong đã xóa toàn bộ thư mục.
+
+**Kết quả kiểm tra** (Windows, Python 3.12.16, RTX 3050)
+- Cài mất khoảng 17 phút, phần lớn là tải. Bản nhận được: torch 2.16.0+cu132, torchvision 0.29.2+cu132, dùng được GPU.
+- `python -m src.resnet` tạo lại `init.pt` đúng mã `de88c33d…1073`.
+- `audit_data`, `test_data`, `test_pairs`, `test_tv4_integration`, `test_resnet`, `test_train_resnet`, `test_compare_ab` đều qua. `compare_ab` xác nhận cấu hình A/B chính thức khớp.
+- `run.ipynb` (chế độ chạy thử) và `demo.ipynb` chạy hết các ô.
+
+**Chưa kiểm:** Colab, Linux, `download_data` trên bản sạch này, và `run.ipynb` ở chế độ chính thức (chờ N5-4).
+
+**Lưu ý:** lúc cài cần thêm khoảng 2,2 GB cho tệp tạm. Muốn ổ C không bị chiếm chỗ thì đặt `TEMP`, `TMP` sang ổ khác và `PIP_NO_CACHE_DIR=1`.
+
+## 2026-12-24 – Chạy thử bước val của TV4 (hỗ trợ N4-4)
+
+**Trạng thái:** Chỉ là chạy thử, chưa khóa mô hình và chưa đụng tới test. Biên bản val chính thức vẫn do TV4 lập.
+
+**Cách chạy**
+```
+.venv/Scripts/python.exe -m src.evaluate val
+```
+
+**Kết quả kiểm tra**
+- Đủ 1.800 dòng (3 mạng × 300 ảnh × 2 màu). Cấu hình, epoch được chọn và val acc của cả ba mạng khớp với tệp đã lưu.
+
+| Mạng | Val acc | Thuận màu | Đảo màu | Đổi nhãn |
+|---|---:|---:|---:|---:|
+| CNN-A | 50,33% | 100,00% | 0,67% | 298/300 |
+| ResNet-A | 97,67% | 100,00% | 95,33% | 14/300 |
+| ResNet-B | 99,00% | 99,33% | 98,67% | 2/300 |
+
+- CNN-A gần như chỉ dựa vào màu nền: đổi màu là đổi nhãn ở 298/300 ảnh. CNN-A khác kiến trúc và khởi tạo nên chỉ dùng để tham khảo.
+- Hai tệp sinh ra (`check.csv`, `validated.json`) đã chuyển khỏi `runs/val/` để không lẫn với bản của TV4.
+
+**Bàn giao cho TV4**
+- Chạy `val`, `lock`, `test`, `report` trên **cùng một máy và cùng một bản clone**. Bước khóa so mã băm của cả tệp văn bản, mà trên Windows git có thể đổi kiểu xuống dòng: ở máy TV3, `Oxford_Pet_4300.csv` là CRLF còn trong git là LF.
 
 <!-- Mẫu cho mỗi đầu việc: chép khối dưới đây, điền rồi xóa dòng hướng dẫn
 

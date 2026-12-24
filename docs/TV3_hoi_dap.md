@@ -1,6 +1,6 @@
 # TV3 – Trả lời câu hỏi bảo vệ (slide 5–6)
 
-Mỗi câu có phần **trả lời ngắn** để nói, rồi phần giải thích nếu thầy cô hỏi sâu hơn. Các câu 1–7 lấy từ mục 6 của [KE_HOACH_TV3.md](KE_HOACH_TV3.md). Chưa có số liệu test, nên không câu nào nói trước kết quả.
+Mỗi câu có phần **trả lời ngắn** để nói, rồi phần giải thích nếu thầy cô hỏi sâu hơn. Các câu 1–7 lấy từ mục 6 của [KE_HOACH_TV3.md](KE_HOACH_TV3.md). Các con số bên dưới là của tập **val**. Khi có kết quả test (N5-4) thì ưu tiên nói số test.
 
 ## 1. Khối nào bị đóng băng, khối nào được tinh chỉnh, vì sao?
 
@@ -49,6 +49,7 @@ Mỗi câu có phần **trả lời ngắn** để nói, rồi phần giải th�
 - Test chỉ dùng một lần, sau khi đã khóa cả ba mô hình.
 - Val có 300 ảnh, mỗi ảnh hai màu, thành 600 mẫu. Hai màu ngang nhau, nên mạng chỉ dựa vào màu nền sẽ đạt khoảng 50%.
 - Epoch sớm hơn nghĩa là học ít hơn, bớt nguy cơ quá khớp. Quy tắc này được chốt trước khi huấn luyện.
+- Kết quả: A chọn epoch 5 (97,67%). B có epoch 3 và 5 cùng đạt 99,00% nên lấy epoch 3.
 
 ## 7. Vì sao không tăng cường màu?
 
@@ -58,6 +59,14 @@ Mỗi câu có phần **trả lời ngắn** để nói, rồi phần giải th�
 - Tăng cường màu là hướng mở rộng hợp lý, nhưng cần một cấu hình đối chứng riêng.
 
 ## Câu có thể hỏi thêm
+
+**ResNet-A đạt 97,67% trên val, vậy lối tắt ở đâu?** Nhìn riêng độ chính xác chung thì khó thấy. Khi tách nhóm, A đúng 100% ở ảnh thuận màu nhưng 95,33% ở ảnh đảo màu. Cả 14 lỗi của A đều là ảnh đảo màu: 10 mèo nền cam và 4 chó nền xanh. Đổi màu nền làm A đổi nhãn 14/300 ảnh, còn B chỉ 2/300.
+
+**A và B chọn epoch khác nhau thì có công bằng không?** Có. Hai mạng dùng cùng một quy tắc chọn và cùng số epoch tối đa. Nếu ép cùng epoch thì một mạng sẽ không được dùng bản tốt nhất theo val của nó.
+
+**Mạng có quá khớp không?** Train accuracy đạt 99,90% ở epoch 5 của cả hai mạng, còn val là 97,67% (A) và 99,00% (B), nên có khoảng cách nhỏ. Val loss dao động giữa các epoch chứ không tăng đều.
+
+**Chênh lệch giữa A và B có đủ lớn không?** Trên val chỉ có 300 ảnh và một seed, nên mới coi là dấu hiệu. Kết luận dựa trên 2.000 ảnh test.
 
 **Chỉ chạy một seed thì kết luận được không?** Chỉ mô tả được trong điều kiện này. Chênh lệch nhỏ có thể do ngẫu nhiên. Muốn chắc hơn cần chạy nhiều seed và báo trung bình kèm độ lệch.
 

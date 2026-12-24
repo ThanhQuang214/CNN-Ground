@@ -27,7 +27,7 @@ Kích hoạt môi trường: `.venv\Scripts\Activate.ps1` (Windows) hoặc `sour
 pip install torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
-# Windows có GPU NVIDIA (cần khoảng 4 GB trống)
+# Windows có GPU NVIDIA (cần khoảng 4 GB, cộng 2,2 GB tệp tạm lúc cài)
 pip install torch==2.16.0+cu132 torchvision==0.29.2+cu132 --extra-index-url https://download.pytorch.org/whl/cu132
 pip install -r requirements.txt
 
@@ -47,8 +47,9 @@ Trọng số hiện có trong dự án
 | Tệp | Cách lấy |
 |---|---|
 | `runs/init.pt` | `python -m src.resnet`. Lệnh in mã SHA-256, phải bắt đầu bằng `de88c33d`. |
-| uns/CNN-A/best.pt | Có trên main, epoch 7. |
-| ResNet-A và ResNet-B | Chưa có trọng số chính thức. |
+| `runs/CNN-A/best.pt` | Có trên main, epoch 7. |
+| `runs/ResNet-A/best.pt` | Epoch 5, SHA-256 bắt đầu bằng `3f4a7379`. Link tải: chưa có. |
+| `runs/ResNet-B/best.pt` | Epoch 3, SHA-256 bắt đầu bằng `acd2dc1b`. Link tải: chưa có. |
 
 ## 3. Kiểm tra
 
@@ -78,7 +79,7 @@ Mở [run.ipynb](run.ipynb) bằng VS Code, Colab hoặc Jupyter (`pip install n
 
 ## 6. Đánh giá theo cặp và demo
 
-Xem [hướng dẫn TV4](TV4.md) và [notebook demo](demo.ipynb). Chạy từ thư mục gốc sau khi có trọng số thử.
+Xem [notebook demo](demo.ipynb). Chạy từ thư mục gốc sau khi có trọng số thử.
 
 ```sh
 python -m unittest tests.test_pairs tests.test_tv4_integration

@@ -33,12 +33,10 @@ Biến duy nhất thay đổi là cách gán màu nền, tương ứng 800 ảnh
 
 Sau mỗi epoch, nhóm tính độ chính xác trên 600 bản màu của tập xác thực (300 ảnh, mỗi ảnh một bản xanh và một bản cam). Nhóm giữ epoch cao nhất; khi hòa thì lấy epoch sớm nhất. Tập kiểm thử không tham gia vào việc chọn này.
 
-<!-- CHỜ N3-3, N4-3: điền từ runs/ResNet-A/config.json và runs/ResNet-B/config.json, rồi xóa dòng này -->
-
 | Mạng | Epoch được chọn | Val accuracy |
 |---|---:|---:|
-| ResNet-A | chờ N3-3 | chờ N3-3 |
-| ResNet-B | chờ N4-3 | chờ N4-3 |
+| ResNet-A | 5 | 97,67% |
+| ResNet-B | 3 | 99,00% |
 
 ### Kết quả theo loài
 
