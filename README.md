@@ -8,7 +8,7 @@ Bài tập lớn IT4653: nghiên cứu và giảm hiện tượng học lối t�
 | ResNet-A | ResNet-18 ImageNet, tinh chỉnh `layer4` và FC | Lệch, giống CNN-A |
 | ResNet-B | Giống hệt ResNet-A | Cân bằng: mỗi loài 50% xanh, 50% cam |
 
-Báo cáo theo thứ tự: [mở đầu](docs/00_intro.md), [dữ liệu](docs/01_data.md), CNN (`docs/02_cnn.md`, chưa có), [ResNet](docs/03_resnet.md), kết quả (`docs/04_results.md`, chưa có).
+Báo cáo theo thứ tự: [mở đầu](docs/00_intro.md), [dữ liệu](docs/01_data.md), [CNN](docs/02_cnn.md), [ResNet](docs/03_resnet.md), kết quả (`docs/04_results.md`, chưa có).
 
 ## 1. Cài đặt
 
@@ -42,12 +42,13 @@ python -m src.download_data   # tải Oxford-IIIT Pet, cần khoảng 1,5 GB tr�
 python -m src.audit_data      # phải in: PASS: 4300 pairs, 8 train previews
 ```
 
-Trọng số `*.pt` không nằm trong git:
+Trọng số hiện có trong dự án
 
 | Tệp | Cách lấy |
 |---|---|
 | `runs/init.pt` | `python -m src.resnet`. Lệnh in mã SHA-256, phải bắt đầu bằng `de88c33d`. |
-| `runs/<mô hình>/best.pt` | **Chưa có.** Sẽ ghi link tải sau khi huấn luyện chính thức. |
+| uns/CNN-A/best.pt | Có trên main, epoch 7. |
+| ResNet-A và ResNet-B | Chưa có trọng số chính thức. |
 
 ## 3. Kiểm tra
 
@@ -82,7 +83,9 @@ Xem [hướng dẫn TV4](TV4.md) và [notebook demo](demo.ipynb). Chạy từ th
 ```sh
 python -m unittest tests.test_pairs tests.test_tv4_integration
 python -m src.evaluate smoke --resnet-only
-python -m src.evaluate smoke  # cần thêm CNN-A của TV2
+python -m src.smoke_real --csv data/Oxford_Pet_4300.csv
+python -m src.check_cnn_val
+python -m src.evaluate smoke
 ```
 
 Lệnh thứ hai đối chiếu sáu chỉ số với mã TV3 trên 48 dự đoán và ghi bảng theo lớp vào `runs/smoke/resnet_by_class.csv`. Chỉ lệnh cuối mới kiểm tra đủ 72 dự đoán. Dữ liệu chạy thử thuộc tập train.

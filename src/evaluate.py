@@ -29,6 +29,18 @@ def variants(row, names=ALL):
         yield v, tint(image, mask, v)
 
 
+def verify_cnn(acc):
+    folder = Path('runs/CNN-A')
+    run = json.loads((folder/'config.json').read_text(encoding='utf8'))
+    history = read(folder/'history.csv')
+    best = max(history, key=lambda r:(float(r['val_acc']), -int(r['epoch'])))
+    expected = dict(model='CNN-A', classes=['cat','dog'], seed=4653, image_size=128,
+                    background_column='bg_A', batch_size=32, lr=.001,
+                    selected_epoch=int(best['epoch']), best_val_acc=float(best['val_acc']))
+    if any(run.get(k) != v for k,v in expected.items()) or acc != expected['best_val_acc']:
+        raise ValueError(f'CNN-A: kiểm tra cấu hình, epoch và val_acc ({acc})')
+
+
 def verify_val(pairs, labels):
     from .compare_ab import compare_configs
     cfg = json.loads(Path('config.json').read_text(encoding='utf8'))
@@ -63,7 +75,7 @@ def cross_check(file, metrics, output=None):
 
 def fingerprint():
     paths = [CSV, Path(FILES['val']), Path('config.json')]
-    paths.extend(Path('runs',m,'history.csv') for m in MODELS[1:])
+    paths.extend(Path('runs',m,'history.csv') for m in MODELS)
     for model in MODELS:
         paths.extend(Path('runs', model, f) for f in ('best.pt','config.json'))
     return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
@@ -119,7 +131,7 @@ def infer(stage, labels, args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('stage', choices=['smoke','val','lock','test','report'])
-    parser.add_argument('--cnn', default='src.cnn:CNN')
+    parser.add_argument('--cnn', default='src.cnn:SmallCNN')
     parser.add_argument('--resnet-only', action='store_true')
     parser.add_argument('--smoke-weights', nargs=3)
     parser.add_argument('--confirmed', action='store_true')
@@ -138,6 +150,8 @@ def main():
         rows = infer(stage,labels,args)
         pairs = check(rows,labels,MODELS[1:] if args.resnet_only else MODELS,names)
         if stage == 'val':
+            verify_cnn(sum(pair[v][0] == labels[i] for i,pair in pairs['CNN-A'].items()
+                           for v in COLORS)/600)
             verify_val(pairs,labels)
         save(file,rows)
         print(file,len(rows))

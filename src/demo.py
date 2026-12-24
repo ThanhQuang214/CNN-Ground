@@ -66,7 +66,9 @@ def preview(stage='smoke', image_id=None):
         raise ValueError(stage)
     data, labels = samples(stage)
     pairs = check(read(FILES[stage]),labels)
-    ids = choose(pairs) if image_id is None else [image_id]
+    ids = list(data) if stage == 'smoke' else choose(pairs)
+    if image_id is not None:
+        ids = [image_id]
     return render(data,labels,pairs,ids,'Thử trên train' if stage=='smoke' else 'Ảnh kiểm thử')
 
 

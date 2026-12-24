@@ -1,0 +1,16 @@
+{
+  "source": "8 real train images, one update, NOT official training",
+  "image_ids": [
+    "Bengal_121",
+    "Bombay_115",
+    "Russian_Blue_164",
+    "Persian_101",
+    "miniature_pinscher_173",
+    "samoyed_186",
+    "pomeranian_179",
+    "wheaten_terrier_147"
+  ],
+  "loss": 0.6671965718269348,
+  "gradient_sum": 2.434319496154785,
+  "reload_exact_match": true
+}
