@@ -405,11 +405,11 @@ uv pip install --python .venv/Scripts/python.exe --extra-index-url https://downl
 
 **Bàn giao**
 - **TV4:** gọi `set_seed(cfg["seed"])` ở đầu `evaluate.py`. Nếu không, `p_cat` tính trên GPU có thể lệch quá 1e-4 khi kiểm lại trên CPU.
-- **TV1:** README còn thiếu link tải `best.pt`, điền sau N4-3.
+- **TV1:** `best.pt` của ResNet-A và ResNet-B đã có trên main (2026-12-25), không cần link tải.
 
 ## 2026-12-24 – N3-3 và N4-3: Huấn luyện ResNet-A, ResNet-B và khóa hai cấu hình
 
-**Trạng thái:** Đang làm. Huấn luyện và tự kiểm đã xong. Còn đưa trọng số lên Drive và chờ TV2, TV4 xác nhận.
+**Trạng thái:** Đang làm. Huấn luyện và tự kiểm đã xong. Trọng số đã đưa lên main ngày 2026-12-25. Còn chờ TV2, TV4 xác nhận.
 
 **Điều kiện trước:** N2-4 đã đạt. `runs/smoke/check.csv` của TV4 có đủ 72 dòng, không trùng khóa, nhãn khớp bảng chia.
 
@@ -453,7 +453,7 @@ uv pip install --python .venv/Scripts/python.exe --extra-index-url https://downl
 
 **Tham khảo:** không dùng code từ git.
 
-**Bàn giao:** chưa gửi. Đưa hai tệp `best.pt` lên Drive (git bỏ qua `*.pt`), ghi link vào README, rồi báo TV4 chạy N4-4. Từ đây không huấn luyện lại hoặc sửa hai thư mục này.
+**Bàn giao:** hai tệp `best.pt` nằm trên main từ 2026-12-25 (thêm bằng `git add -f` vì git bỏ qua `*.pt`). TV4 `git pull` rồi chạy N4-4. Từ đây không huấn luyện lại hoặc sửa hai thư mục này.
 
 ## 2026-12-24 – N6-3 (tiếp): Thử cài bản GPU ở môi trường sạch
 

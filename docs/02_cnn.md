@@ -18,7 +18,7 @@ Nhãn: mèo = 0, chó = 1.
 - Epoch được chọn: 7.
 - Train accuracy tại epoch 7: 89,85%.
 - Validation accuracy tại epoch 7: 50,33%.
-- Trọng số: runs/CNN-A/best.pt, bàn giao riêng qua Drive.
+- Trọng số: runs/CNN-A/best.pt, có trên nhánh main.
 - Nhật ký: runs/CNN-A/history.csv.
 - Đường học: figures/cnn.png.
 

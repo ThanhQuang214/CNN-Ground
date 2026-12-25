@@ -48,8 +48,8 @@ Trọng số hiện có trong dự án
 |---|---|
 | `runs/init.pt` | `python -m src.resnet`. Lệnh in mã SHA-256, phải bắt đầu bằng `de88c33d`. |
 | `runs/CNN-A/best.pt` | Có trên main, epoch 7. |
-| `runs/ResNet-A/best.pt` | Epoch 5, SHA-256 bắt đầu bằng `3f4a7379`. Link tải: chưa có. |
-| `runs/ResNet-B/best.pt` | Epoch 3, SHA-256 bắt đầu bằng `acd2dc1b`. Link tải: chưa có. |
+| `runs/ResNet-A/best.pt` | Có trên main, epoch 5, SHA-256 bắt đầu bằng `3f4a7379`. |
+| `runs/ResNet-B/best.pt` | Có trên main, epoch 3, SHA-256 bắt đầu bằng `acd2dc1b`. |
 
 ## 3. Kiểm tra
 
