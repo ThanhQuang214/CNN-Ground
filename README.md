@@ -8,7 +8,7 @@ Bài tập lớn IT4653: nghiên cứu và giảm hiện tượng học lối t�
 | ResNet-A | ResNet-18 ImageNet, tinh chỉnh `layer4` và FC | Lệch, giống CNN-A |
 | ResNet-B | Giống hệt ResNet-A | Cân bằng: mỗi loài 50% xanh, 50% cam |
 
-Báo cáo theo thứ tự: [mở đầu](docs/00_intro.md), [dữ liệu](docs/01_data.md), [CNN](docs/02_cnn.md), [ResNet](docs/03_resnet.md), kết quả (`docs/04_results.md`, chưa có).
+Báo cáo theo thứ tự: [mở đầu](docs/00_intro.md), [dữ liệu](docs/01_data.md), [CNN](docs/02_cnn.md), [ResNet](docs/03_resnet.md), [kết quả](docs/04_results.md).
 
 ## 1. Cài đặt
 
@@ -79,7 +79,7 @@ Mở [run.ipynb](run.ipynb) bằng VS Code, Colab hoặc Jupyter (`pip install n
 
 ## 6. Đánh giá theo cặp và demo
 
-Xem [notebook demo](demo.ipynb). Chạy từ thư mục gốc sau khi có trọng số thử.
+Xem [notebook demo](demo.ipynb), mặc định hiển thị hai ảnh kiểm thử từ `results/predictions.csv`. Các lệnh dưới đây dành cho lần chạy thử, chạy từ thư mục gốc sau khi có trọng số thử.
 
 ```sh
 python -m unittest tests.test_pairs tests.test_tv4_integration

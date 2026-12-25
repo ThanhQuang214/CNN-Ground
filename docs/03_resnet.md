@@ -40,17 +40,27 @@ Sau mỗi epoch, nhóm tính độ chính xác trên 600 bản màu của tập 
 
 ### Kết quả theo loài
 
-<!-- CHỜ N5-4: chạy python -m src.compare_ab, điền từ results/resnet_by_class.csv, chèn ../figures/resnet.png kèm chú thích, viết nhận xét theo đúng số liệu, rồi xóa dòng này -->
-
 Nhóm thuận màu gồm mèo nền xanh và chó nền cam, trùng với tương quan mà A đã học. Nhóm đảo màu gồm mèo nền cam và chó nền xanh. Nếu mạng dựa vào màu nền, độ chính xác ở nhóm đảo màu sẽ thấp hơn nhóm thuận màu và tỷ lệ đổi nhãn sẽ cao.
 
 | Mạng | Lớp | Đổi nhãn | Thuận màu | Đảo màu | Ảnh gốc |
 |---|---|---:|---:|---:|---:|
-| ResNet-A | Mèo | chờ N5-4 | chờ N5-4 | chờ N5-4 | chờ N5-4 |
-| ResNet-A | Chó | chờ N5-4 | chờ N5-4 | chờ N5-4 | chờ N5-4 |
-| ResNet-B | Mèo | chờ N5-4 | chờ N5-4 | chờ N5-4 | chờ N5-4 |
-| ResNet-B | Chó | chờ N5-4 | chờ N5-4 | chờ N5-4 | chờ N5-4 |
+| ResNet-A | Mèo | 6,50% | 99,60% | 93,10% | 97,40% |
+| ResNet-A | Chó | 2,60% | 99,60% | 97,00% | 99,30% |
+| ResNet-A | **Cả hai** | **4,55%** | **99,60%** | **95,05%** | **98,35%** |
+| ResNet-B | Mèo | 1,50% | 99,00% | 98,10% | 98,40% |
+| ResNet-B | Chó | 1,00% | 97,70% | 97,50% | 97,90% |
+| ResNet-B | **Cả hai** | **1,25%** | **98,35%** | **97,80%** | **98,15%** |
+
+![Tỷ lệ đổi nhãn và độ chính xác theo màu của ResNet-A và ResNet-B](../figures/resnet.png)
+
+*Hình 4. Kết quả theo loài trên 2.000 ảnh kiểm thử, mỗi loài 1.000 ảnh.*
+
+**A có dựa vào màu nền.** Độ chính xác của A giảm 4,55 điểm phần trăm từ nhóm thuận màu sang nhóm đảo màu, còn B chỉ giảm 0,55 điểm. A đổi nhãn ở 91/2.000 ảnh và cả 91 lần đều theo tương quan đã học: nền xanh thành mèo, nền cam thành chó. B đổi nhãn ở 25 ảnh, trong đó 18 lần theo chiều này.
+
+**Ảnh mèo chịu ảnh hưởng nhiều hơn.** Ở A, tỷ lệ đổi nhãn của mèo là 6,50% so với 2,60% của chó. Mèo nền cam là nhóm yếu nhất với 93,10%. Cân bằng màu nâng nhóm này lên 98,10%, tăng 5,00 điểm phần trăm.
+
+**Cân bằng màu có đánh đổi nhỏ.** B thấp hơn A 1,25 điểm phần trăm ở nhóm thuận màu, vì A được lợi khi màu nền trùng với tương quan đã học. Trên ảnh gốc, B kém A 0,20 điểm tính chung: tốt hơn 1,00 điểm ở mèo nhưng kém 1,40 điểm ở chó.
 
 ### Giới hạn
 
-Mỗi cấu hình chỉ chạy một lần với một seed, nên chênh lệch nhỏ giữa A và B có thể do ngẫu nhiên. `layer1` đến `layer3` bị đóng băng ở cả hai mạng, vì vậy kết quả chỉ nói về việc tinh chỉnh `layer4` và FC, chưa nói về việc huấn luyện toàn mạng.
+Mỗi cấu hình chỉ chạy một lần với một seed, nên chênh lệch nhỏ giữa A và B, như 0,20 điểm phần trăm trên ảnh gốc, có thể do ngẫu nhiên. `layer1` đến `layer3` bị đóng băng ở cả hai mạng, vì vậy kết quả chỉ nói về việc tinh chỉnh `layer4` và FC, chưa nói về việc huấn luyện toàn mạng.

@@ -97,7 +97,8 @@ def report(data, labels, pairs):
             y = 95+j*95
             value = float(r[key])
             draw.text((x,y),r['model'],'#112945',font)
-            draw.text((x+350,y),f'{value:.2%}',color,font)
+            # Cộng 1e-9 để 0,97325 hiện 97,33% như trong báo cáo, không phải 97,32%.
+            draw.text((x+350,y),f'{value+1e-9:.2%}'.replace('.',','),color,font)
             draw.rectangle((x,y+36,x+450,y+55),'#EDF1F6')
             if value:
                 draw.rectangle((x,y+36,x+450*value,y+55),color)

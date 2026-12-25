@@ -91,7 +91,7 @@ def draw(table, path):
             y = [2 - i + shift for i in range(3)]
             ax.barh(y, values, height=.34, color=COLORS[model], label=model)
             for v, pos in zip(values, y):
-                ax.text(v + 1.5, pos, f"{v:.1f}".replace(".", ","), va="center", color=INK, size=11)
+                ax.text(v + 1.5, pos, f"{v:.2f}".replace(".", ","), va="center", color=INK, size=11)
         ax.set_title(title, loc="left", weight="bold", color=INK, pad=10, size=12)
         ax.set_xlim(0, 116)  # chừa chỗ cho nhãn khi thanh chạm 100
         ax.set_xticks([0, 50, 100])

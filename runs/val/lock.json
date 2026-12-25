@@ -1,0 +1,14 @@
+{
+  "data\\Oxford_Pet_4300.csv": "c4d720a090466a5e1c117088d2d04720e5c4c00eaea00c25c31b48460b310bc4",
+  "runs\\val\\check.csv": "1174ebb3622fc023a699c0102916f011d9a8931d34fd5cbfd65a53a016478781",
+  "config.json": "3825ead91a322be6920f8e4ee19f9ff4880f7ad13fc7e66a195342dfe1831f33",
+  "runs\\CNN-A\\history.csv": "a6f470bff080c221ea4ad6fea7a6a412a8254399be05013effa9d85eb7fd3909",
+  "runs\\ResNet-A\\history.csv": "6f7d040284b10da03888dc71e7090952d932d89bf059ed48558b41569b5d87cd",
+  "runs\\ResNet-B\\history.csv": "b82c3f9bdc061af4270f5610e2a790a56689b827762e327724f3884e5ecadbb4",
+  "runs\\CNN-A\\best.pt": "6d2ca86565ce6e27378e411650fb3f59a5add01921735dabfb75384bd3b6b6b5",
+  "runs\\CNN-A\\config.json": "bf17e8172f07e56fe6fcb03da25e30b9c6db674c125f0ee04d4e7c1a091c78d7",
+  "runs\\ResNet-A\\best.pt": "3f4a7379a86b41415e770c6788d0120301090a1f69aed4292048d3fa989f1b94",
+  "runs\\ResNet-A\\config.json": "95c68e959ea9676b094c85e1f7b66b20cdb3f87c8f1658f7d4bbda505c383e8a",
+  "runs\\ResNet-B\\best.pt": "acd2dc1b08bb82e125aed0c2135159c4b1c11540eabdbd8d1b4fb8cfb03c2487",
+  "runs\\ResNet-B\\config.json": "804a594c62483d338c51fc334c31a4c17a78a241746d8a366a066edcfc527b53"
+}

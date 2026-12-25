@@ -11,10 +11,10 @@ Xong mỗi đầu việc thì thêm một mục theo mẫu ở cuối file. Tr�
 |---|---|---|---|---|
 | N1-3 | 1 | Môi trường, `config.json`, `runs/init.pt` | Đang làm (phần TV3 xong; chờ TV2, TV4 xác nhận) | |
 | N2-3 | 2 | Kiểm tra hai cấu hình ResNet + chạy thử | Đang làm (phần TV3 xong, TV4 đã ghép đủ 72 dòng; chờ TV4 xác nhận) | |
-| N3-3 | 3 | Huấn luyện ResNet-A | Đang làm (đã huấn luyện, epoch 5; chờ gửi trọng số và TV4 xác nhận) | |
-| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Đang làm (đã huấn luyện, epoch 3, hai cấu hình khớp; chờ gửi trọng số và TV2, TV4 xác nhận) | |
-| N5-3 | 5 | Kiểm tra tính công bằng giữa A và B, viết `03_resnet.md` | Đang làm (đã có `compare_ab.py` và bản nháp; đã điền epoch và val; chờ số liệu test N5-4) | |
-| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Đang làm (có `README.md`, `run.ipynb`, đã thử bản CPU và GPU ở môi trường sạch; chờ `predictions.csv` thật) | |
+| N3-3 | 3 | Huấn luyện ResNet-A | Đã xong (epoch 5, trọng số có trên main; chờ TV4 xác nhận) | |
+| N4-3 | 4 | Huấn luyện ResNet-B, khóa cấu hình | Đã xong (epoch 3, hai cấu hình khớp, trọng số có trên main; chờ TV2, TV4 xác nhận) | |
+| N5-3 | 5 | Kiểm tra tính công bằng giữa A và B, viết `03_resnet.md` | Đã xong (đã điền số test, có `figures/resnet.png`; chờ TV1, TV2 đọc lại) | |
+| N6-3 | 6 | Kiểm thử lại trên môi trường sạch | Đã xong (đã thử bản CPU và GPU ở môi trường sạch; `run.ipynb` khớp `predictions.csv` thật) | |
 | N7-3 | 7 | Kiểm tra khả năng tái lập bản nộp | Chưa làm | |
 
 ## Tham khảo
@@ -494,6 +494,122 @@ uv pip install --python .venv/Scripts/python.exe --extra-index-url https://downl
 
 **Bàn giao cho TV4**
 - Chạy `val`, `lock`, `test`, `report` trên **cùng một máy và cùng một bản clone**. Bước khóa so mã băm của cả tệp văn bản, mà trên Windows git có thể đổi kiểu xuống dòng: ở máy TV3, `Oxford_Pet_4300.csv` là CRLF còn trong git là LF.
+
+## 2026-12-25 – N4-4: Xác thực và khóa ba mô hình (làm thay TV4)
+
+**Trạng thái:** Đã khóa trên máy TV3. Chưa chạy test.
+
+**Tệp tạo ra**
+
+| File | Vai trò |
+|---|---|
+| `runs/val/check.csv` | 1.800 dự đoán val: 3 mạng × 300 ảnh × 2 màu |
+| `runs/val/validated.json` | Mã băm đầu vào ngay sau khi val đạt |
+| `runs/val/lock.json` | Biên bản khóa: SHA-256 của 12 tệp |
+
+**Cách chạy**
+```
+.venv/Scripts/python.exe -m src.evaluate val
+.venv/Scripts/python.exe -m src.evaluate lock --confirmed
+```
+
+**Kết quả kiểm tra**
+- Mỗi mạng đủ 300 cặp. Epoch được chọn và val acc khớp `config.json`, `history.csv`.
+
+| Mạng | Val acc | Đúng thuận màu | Đúng đảo màu | Đổi nhãn |
+|---|---:|---:|---:|---:|
+| CNN-A | 50,33% | 300/300 | 2/300 | 298/300 |
+| ResNet-A | 97,67% | 300/300 | 286/300 | 14/300 |
+| ResNet-B | 99,00% | 298/300 | 296/300 | 2/300 |
+
+**Lưu ý**
+- Không sửa bảng chia, `config.json`, `runs/val/check.csv` và `best.pt`, `config.json`, `history.csv` của ba mạng. Đổi một tệp thì bước test sẽ dừng.
+- Biên bản dùng đường dẫn kiểu Windows và mã băm theo kiểu xuống dòng trên máy này, nên chạy `test` và `report` ở chính thư mục này.
+
+## 2026-12-25 – N5-4 và N5-1: Chạy test và soát 18.000 dòng (làm thay TV4, TV1)
+
+**Trạng thái:** Đã chạy test một lần bằng ba mô hình đã khóa. Từ đây không chỉnh mô hình.
+
+**Tệp tạo ra**
+
+| File | Vai trò |
+|---|---|
+| `results/predictions.csv` | 18.000 dự đoán: 3 mạng × 2.000 ảnh × 3 phiên bản |
+| `results/run.json` | Mã băm của tệp dự đoán và biên bản khóa đã dùng |
+| `results/audit.csv` | Kết quả soát: 9 tổ hợp, mỗi tổ hợp đủ 2.000 mã |
+| `results/metrics.csv` | Sáu chỉ số của từng mạng |
+| `docs/04_results.md`, `figures/compare.png`, `release/Demo.html` | Sinh tự động từ các số trên |
+
+**Cách chạy**
+```
+.venv/Scripts/python.exe -m src.evaluate test
+.venv/Scripts/python.exe -m src.evaluate report --confirmed
+```
+
+**Kết quả kiểm tra**
+- 18.000 dòng, không trùng khóa, không lẫn ảnh ngoài tập test, nhãn khớp bảng chia. Tính lại sáu chỉ số bằng pandas ra cùng số.
+
+| Mạng | Ảnh gốc | Ảnh màu | Thuận màu | Đảo màu | Đổi nhãn |
+|---|---:|---:|---:|---:|---:|
+| CNN-A | 49,30% | 50,075% | 99,85% | 0,30% | 1.991/2.000 (99,55%) |
+| ResNet-A | 98,35% | 97,325% | 99,60% | 95,05% | 91/2.000 (4,55%) |
+| ResNet-B | 98,15% | 98,075% | 98,35% | 97,80% | 25/2.000 (1,25%) |
+
+- A trừ B: +3,30 điểm phần trăm về tỷ lệ đổi nhãn. 74 ảnh chỉ A đổi nhãn, 8 ảnh chỉ B đổi, 17 ảnh cả hai cùng đổi.
+- Mỗi mạng mới chạy một seed, nên chỉ mô tả kết quả trong điều kiện này.
+
+## 2026-12-25 – N5-2, N5-3 và phần viết N6-4: Phân tích kết quả (làm thay TV2, TV4)
+
+**Trạng thái:** Đã viết xong bản nháp. Chờ TV2, TV4 đọc lại phần của mình.
+
+**Tệp tạo hoặc sửa**
+
+| File | Vai trò |
+|---|---|
+| `docs/02_cnn.md` | Thêm đường học, lỗi trên test, ba ví dụ dự đoán sai |
+| `docs/03_resnet.md` | Điền bảng theo loài, hình và nhận xét |
+| `docs/04_results.md` | Viết lại bản sinh tự động: so sánh A/B, ba trường hợp, giới hạn, kết luận |
+| `results/resnet_by_class.csv`, `figures/resnet.png` | Sinh từ `python -m src.compare_ab` |
+| `src/compare_ab.py`, `src/demo.py` | Chỉ sửa cách ghi số trên hình cho khớp báo cáo |
+| `README.md` | Thêm liên kết tới `04_results.md` |
+
+**Kết quả kiểm tra**
+- Số trong các bảng kết quả của `03`, `04` và ba ví dụ của `02` khớp với tệp CSV. Biên bản khóa vẫn đúng.
+
+**Lưu ý:** `python -m src.evaluate report` ghi đè `docs/04_results.md`. Không chạy lại lệnh này, hoặc khôi phục tệp bằng git sau khi chạy.
+
+## 2026-12-25 – N6-1 và N6-2: Báo cáo và slide (làm thay TV1, TV2)
+
+**Trạng thái:** Đã xong bản nháp. Chờ điền tên thành viên và cả nhóm đọc lại.
+
+**Tệp tạo ra**
+
+| File | Vai trò |
+|---|---|
+| `release/Bao_cao.pdf` | 9 trang, ghép `docs/00` đến `docs/04` theo thứ tự, thêm tài liệu tham khảo |
+| `release/Slide.pptx` | 8 slide, mỗi thành viên hai slide, lời nói nằm trong phần ghi chú |
+
+**Kết quả kiểm tra**
+- Đã xem hình từng trang và từng slide (slide xuất bằng PowerPoint). Số trên slide khớp báo cáo; riêng "11,18 triệu" là làm tròn của 11.177.538 tham số.
+- `docs/02_cnn.md`: đổi hai số sang dấu phẩy thập phân cho thống nhất.
+
+**Lưu ý:** PDF không tự cập nhật. Sửa tệp trong `docs/` thì phải xuất lại báo cáo.
+
+## 2026-12-25 – N6-3 và notebook demo của N6-4: Chạy với số test thật
+
+**Trạng thái:** Đã xong trên máy TV3.
+
+**Tệp sửa**
+
+| File | Thay đổi |
+|---|---|
+| `run.ipynb` | Lưu kèm kết quả chạy ở chế độ chính thức, không đổi code |
+| `demo.ipynb` | Mặc định `stage = 'test'`, lưu kèm kết quả |
+| `README.md` | Mục 6 ghi demo mặc định dùng kết quả test |
+
+**Kết quả kiểm tra**
+- `run.ipynb` chạy hết các ô. Dự đoán lại ảnh `Siamese_44` bằng ResNet-A, cả ba phiên bản khớp `results/predictions.csv` (sai khác `p_cat` tối đa 1e-4). Chạy thêm với ResNet-B cũng khớp.
+- `demo.ipynb` hiển thị `Bengal_20` và `Bombay_70`. Cả 12 ô dự đoán khớp CSV.
 
 <!-- Mẫu cho mỗi đầu việc: chép khối dưới đây, điền rồi xóa dòng hướng dẫn
 

@@ -1,0 +1,10 @@
+model,variant,unique_test_ids,status
+CNN-A,original,2000,ok
+CNN-A,blue,2000,ok
+CNN-A,orange,2000,ok
+ResNet-A,original,2000,ok
+ResNet-A,blue,2000,ok
+ResNet-A,orange,2000,ok
+ResNet-B,original,2000,ok
+ResNet-B,blue,2000,ok
+ResNet-B,orange,2000,ok
